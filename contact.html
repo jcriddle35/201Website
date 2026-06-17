@@ -1,0 +1,237 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Number Guessing Game</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg, #002E5D, #0057B8);
+            color: white;
+            text-align: center;
+        }
+
+        .nav {
+            background-color: rgba(0, 0, 0, 0.35);
+            padding: 15px;
+        }
+
+        .nav a {
+            color: white;
+            margin: 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .game-box {
+            background-color: white;
+            color: #1f2937;
+            width: 90%;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #002E5D;
+        }
+
+        input {
+            padding: 12px;
+            width: 150px;
+            font-size: 18px;
+            text-align: center;
+            border: 2px solid #0057B8;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 18px;
+            margin: 8px;
+            font-size: 16px;
+            background-color: #0057B8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #002E5D;
+        }
+
+        .message {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .stats {
+            margin-top: 20px;
+            background-color: #f1f5f9;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .heat {
+            height: 20px;
+            width: 100%;
+            background-color: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .heat-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #0057B8;
+            transition: width 0.4s;
+        }
+
+        .hint-box {
+            margin-top: 20px;
+            font-style: italic;
+            color: #374151;
+        }
+
+        .win {
+            animation: pop 0.5s ease-in-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="nav">
+        <a href="index.html">Professional Home</a>
+        <a href="about.html">About</a>
+        <a href="post.html">Résumé</a>
+        <a href="scratch.html">BYU Football Scratch Page</a>
+    </div>
+
+    <div class="game-box" id="gameBox">
+        <h1>Cougar Number Hunt</h1>
+        <p>Guess the secret number between <strong>1 and 100</strong>.</p>
+        <p>You only get <strong>7 tries</strong>. Use the heat meter and hints to find the number!</p>
+
+        <input type="number" id="guessInput" min="1" max="100" placeholder="Your guess" />
+        <br />
+        <button onclick="checkGuess()">Guess</button>
+        <button onclick="giveHint()">Get Hint</button>
+        <button onclick="resetGame()">Restart</button>
+
+        <div class="message" id="message">Make your first guess!</div>
+
+        <div class="heat">
+            <div class="heat-fill" id="heatFill"></div>
+        </div>
+
+        <div class="hint-box" id="hintBox">Hint: The closer you are, the fuller the meter gets.</div>
+
+        <div class="stats">
+            <p><strong>Guesses used:</strong> <span id="guessCount">0</span> / 7</p>
+            <p><strong>Previous guesses:</strong> <span id="previousGuesses">None yet</span></p>
+            <p><strong>Best score this session:</strong> <span id="bestScore">None yet</span></p>
+        </div>
+    </div>
+
+    <script>
+        let secretNumber = Math.floor(Math.random() * 100) + 1;
+        let guessCount = 0;
+        let maxGuesses = 7;
+        let previousGuesses = [];
+        let bestScore = null;
+
+        function checkGuess() {
+            const input = document.getElementById("guessInput");
+            const guess = Number(input.value);
+            const message = document.getElementById("message");
+            const heatFill = document.getElementById("heatFill");
+            const gameBox = document.getElementById("gameBox");
+
+            if (guess < 1 || guess > 100 || !guess) {
+                message.textContent = "Enter a number from 1 to 100.";
+                return;
+            }
+
+            guessCount++;
+            previousGuesses.push(guess);
+
+            const difference = Math.abs(secretNumber - guess);
+            const heatPercent = Math.max(0, 100 - difference);
+            heatFill.style.width = heatPercent + "%";
+
+            document.getElementById("guessCount").textContent = guessCount;
+            document.getElementById("previousGuesses").textContent = previousGuesses.join(", ");
+
+            if (guess === secretNumber) {
+                message.textContent = "You found it! Go Cougars!";
+                gameBox.classList.add("win");
+
+                if (bestScore === null || guessCount < bestScore) {
+                    bestScore = guessCount;
+                    document.getElementById("bestScore").textContent = bestScore + " guesses";
+                }
+
+                setTimeout(() => gameBox.classList.remove("win"), 600);
+                return;
+            }
+
+            if (guessCount >= maxGuesses) {
+                message.textContent = "Game over! The number was " + secretNumber + ".";
+                return;
+            }
+
+            if (difference <= 5) {
+                message.textContent = guess < secretNumber ? "Very hot, but too low!" : "Very hot, but too high!";
+            } else if (difference <= 15) {
+                message.textContent = guess < secretNumber ? "Warm, but too low." : "Warm, but too high.";
+            } else {
+                message.textContent = guess < secretNumber ? "Cold and too low." : "Cold and too high.";
+            }
+
+            input.value = "";
+            input.focus();
+        }
+
+        function giveHint() {
+            const hintBox = document.getElementById("hintBox");
+
+            if (guessCount >= 3) {
+                if (secretNumber % 2 === 0) {
+                    hintBox.textContent = "Hint: The number is even.";
+                } else {
+                    hintBox.textContent = "Hint: The number is odd.";
+                }
+            } else {
+                hintBox.textContent = "Earn a hint by making at least 3 guesses first.";
+            }
+        }
+
+        function resetGame() {
+            secretNumber = Math.floor(Math.random() * 100) + 1;
+            guessCount = 0;
+            previousGuesses = [];
+
+            document.getElementById("guessCount").textContent = "0";
+            document.getElementById("previousGuesses").textContent = "None yet";
+            document.getElementById("message").textContent = "New game started!";
+            document.getElementById("hintBox").textContent = "Hint: The closer you are, the fuller the meter gets.";
+            document.getElementById("heatFill").style.width = "0%";
+            document.getElementById("guessInput").value = "";
+        }
+    </script>
+
+</body>
+</html>
